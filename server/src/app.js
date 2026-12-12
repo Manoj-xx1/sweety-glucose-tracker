@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 
@@ -14,6 +15,14 @@ app.get('/health', async (req, res) => {
   } catch (err) {
     res.status(500).json({ status: 'error', database: 'unreachable' });
   }
+});
+
+app.use('/auth', authRoutes);
+
+// Catches unexpected errors so the server never crashes or leaks details
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
 module.exports = app;
